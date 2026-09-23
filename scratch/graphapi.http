@@ -1,0 +1,14 @@
+### Get user
+GET https://graph.facebook.com/{{graph_api_version}}/me?access_token={{graph_api_user_access_token}}
+
+### Get managed pages with access tokens
+GET https://graph.facebook.com/{{graph_api_version}}/me/accounts?fields=name,access_token,tasks&limit=3&access_token={{graph_api_user_access_token}}
+
+### Get page feed
+GET https://graph.facebook.com/{{graph_api_version}}/{{graph_api_page_id}}/posts?fields=id,created_time,message&access_token={{graph_api_page_access_token}}
+
+### Get post photos
+GET https://graph.facebook.com/{{graph_api_version}}/859127257274190_122124747213059694/?fields=attachments{media,subattachments,description,type,url}&access_token={{graph_api_page_access_token}}
+
+### image
+GET https://external-prg1-1.xx.fbcdn.net/emg1/v/t13/2863013631813269179?url=https%3A%2F%2Fimagez.zavadil.eu%2Fimages%2Fresized%2Ffd7363a24daff9021a994800fc80df31.jpg%3Ftoken%3Df8d3df4e%26width%3D1200%26height%3D630%26type%3Dcrop%26ext%3Djpg&fb_obo=1&utld=zavadil.eu&_nc_sid=ef6713&_nc_ht=external-prg1-1.xx.fbcdn.net&stp=c0.5000x0.5000f_dst-emg0_p630x630_q75_tt6&ccb=18-1&_nc_gid=Pka_TO6-tEwg9KyFymKDig&edm=AJfPMC4EAAAA&_nc_zt=3&_nc_tpa=Q5bMBQJUOWSnZtwLQeKMb5GxCmSPULlYTJ9wWuzIOz9TUSlnYKbBLW1Av9xpLhUwe0Cf6PCklUly-n2D&oh=06_Q3_DAdq6VoFWbNwcG6mW38I24wAQj1BLmZr5wjofVmoYPxu_&oe=6AB5EAEB

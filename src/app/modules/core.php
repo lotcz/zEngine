@@ -207,13 +207,18 @@ class coreModule extends zModule {
 	}
 
 	public function getPageTitle() {
-		return $this->getData('page_title');
+		return $this->getData('page_title', '');
 	}
 
+	public function getSiteTitle() {
+		return $this->getData('site_title', '');
+	}
+
+
 	public function getFullPageTitle() {
-		$page_title = $this->getData('page_title', '');
-		$site_title = $this->getData('site_title', '');
-		if ((strlen($page_title) > 0) && ($page_title != $site_title)) {
+		$page_title = $this->getPageTitle();
+		$site_title = $this->getSiteTitle();
+		if ((z::strlen($page_title) > 0) && ($page_title != $site_title)) {
 			return $page_title . ' - ' .  $site_title;
 		} else {
 			return $site_title;
