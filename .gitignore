@@ -3,3 +3,4 @@ docs/build
 .idea
 .project
 .dbeaver/*
+/scratch/http-client.private.env.json
