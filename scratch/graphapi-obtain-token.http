@@ -1,0 +1,20 @@
+# First, get short lived user token using Graph Explorer - https://developers.facebook.com/tools/explorer/
+# Also get app id anf app secret in App details - https://developers.facebook.com/apps/
+
+### Then get Long-lived User token using the short-lived one
+GET {{graph_api_url}}/{{graph_api_version}}/oauth/access_token?fb_exchange_token={{graph_api_user_access_token}}
+    &grant_type=fb_exchange_token
+    &client_id={{graph_api_app_id}}
+    &client_secret={{graph_api_app_secret}}
+
+### Now get user id
+GET {{graph_api_url}}/{{graph_api_version}}/me?access_token={{graph_api_user_access_token}}
+
+### Get Long-lived Page token and Page ID
+GET {{graph_api_url}}/{{graph_api_version}}/{{graph_api_app_user_id}}/accounts?access_token={{graph_api_user_access_token}}
+
+### Verify Page token details
+GET {{graph_api_url}}/{{graph_api_version}}/debug_token?input_token={{graph_api_page_access_token}}&access_token={{graph_api_user_access_token}}
+
+### Now you can, for example, fetch page feed
+GET {{graph_api_url}}/{{graph_api_version}}/{{graph_api_page_id}}/posts?fields=id,created_time,message,media,attachments&access_token={{graph_api_page_access_token}}
