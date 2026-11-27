@@ -24,8 +24,22 @@ class UserModel extends zModel {
 		$this->loadSingle($where, $bindings, $types);
 	}
 
+	public function loadByEmail($email) {
+		$where = 'user_email = ?';
+		$bindings = [$email];
+		$types =  [PDO::PARAM_STR];
+		$this->loadSingle($where, $bindings, $types);
+	}
+
 	public function getLabel() {
-		return $this->val('user_login', $this->val('user_email'));
+		$name = $this->val('user_name', $this->val('user_login'));
+		$email = $this->val('user_email');
+		if (z::strlen($name) > 0) {
+			if (z::strlen($email) > 0) $email = " ($email)";
+			return "$name$email";
+		}
+		if (z::strlen($email) > 0) return $email;
+		return "?";
 	}
 
 	public function isAnonymous(): bool {

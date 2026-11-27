@@ -59,7 +59,7 @@ class authModule extends zModule {
 		if (!$this->isAuth()) {
 			$this->createAnonymousSession();
 		}
-		return $this->user;
+		return $this->getUser();
 	}
 
 	public function getUser(): UserModel {
@@ -216,11 +216,25 @@ class authModule extends zModule {
 		return $usr->is_loaded ? $usr : null;
 	}
 
+	public function loadUserByEmail($email) {
+		$usr = new UserModel($this->z->db);
+		$usr->loadByEmail($email);
+		return $usr->is_loaded ? $usr : null;
+	}
+
 	public function emailExists($email) {
 		if ($this->isAuth() && $this->user->get('user_email') === $email) {
 			return true;
 		}
 		$usr = $this->loadUserByLoginOrEmail($email);
+		return $usr !== null;
+	}
+
+	public function emailTaken($email) {
+		if ($this->isAuth() && $this->user->get('user_email') === $email) {
+			return false;
+		}
+		$usr = $this->loadUserByEmail($email);
 		return $usr !== null;
 	}
 

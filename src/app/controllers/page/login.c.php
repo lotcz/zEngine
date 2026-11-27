@@ -3,8 +3,9 @@
 
 	$redirect = fn () => $this->redirectBack($this->z->auth->hasAnyRole() ? 'admin' : $this->z->auth->public_login_home);
 
-	if ($this->z->auth->isAuth()) {
+	if ($this->z->auth->isAuth() && !$this->z->auth->isAnonymous()) {
 		$redirect();
+		return;
 	}
 
 	if (z::isPost()) {

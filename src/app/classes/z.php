@@ -79,6 +79,10 @@ class z {
 		}
 	}
 
+	static function isMethod($method) {
+		return ($_SERVER['REQUEST_METHOD'] == $method);
+	}
+
 	/**
 	* Return true if current http request is POST which in most cases means that a form was submitted.
 	*/
@@ -86,8 +90,12 @@ class z {
 		return z::isMethod('POST');
 	}
 
-	static function isMethod($method) {
-		return ($_SERVER['REQUEST_METHOD'] == $method);
+	static function isPut() {
+		return z::isMethod('PUT');
+	}
+
+	static function isGet() {
+		return z::isMethod('GET');
 	}
 
 	/**

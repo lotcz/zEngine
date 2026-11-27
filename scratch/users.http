@@ -1,0 +1,7 @@
+GET http://kosmetika.loc/json/default/current-user
+
+###
+POST http://kosmetika.loc/json/default/create-anon-user
+
+###
+PUT http://kosmetika.loc/json/default/update-current-user?name=test&email=test@test123.cz&phone=123

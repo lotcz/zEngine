@@ -4,11 +4,16 @@
 
 	if ($this->z->auth->isAuth() && !$this->z->auth->isAnonymous()) {
 		$this->redirect('profile');
-	} elseif (z::isPost()) {
+		return;
+	}
 
-		$full_name = z::xssafe(z::get('full_name'));
-		$email = z::trim(z::get('email'));
-		$phone = z::trim(z::get('phone'));
+	$user = $this->z->auth->isAuth() ? $this->z->auth->getUser() : null;
+	$full_name = z::xssafe(z::get('full_name', $user ? $user->val('user_name') : ''));
+	$email = z::trim(z::get('email', $user ? $user->val('user_email') : ''));
+	$phone = z::trim(z::get('phone', $user ? $user->val('user_phone') : ''));
+
+	if (z::isPost()) {
+
 		$password = z::get('password');
 		$password_confirm = z::get('password_confirm');
 
@@ -55,4 +60,7 @@
 		]
 	);
 
+	$this->setData('full_name', $full_name);
+	$this->setData('email', $email);
+	$this->setData('phone', $phone);
 	$this->setData('form_token', $this->z->forms->createProtectionTokenHash('register_form'));

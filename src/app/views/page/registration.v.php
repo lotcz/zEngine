@@ -11,14 +11,14 @@
 	<div class="form-group row">
 		<label for="full_name" class="col-sm-2 control-label"><?=$this->t('Full name') ?>:</label>
 		<div class="col-sm-4">
-			<input type="text" id="full_name" name="full_name" class="form-control" value="<?=$this->xssafe(z::get('full_name')) ?>" />
+			<input type="text" id="full_name" name="full_name" class="form-control" value="<?=$full_name ?>" />
 		</div>		
 	</div>
 
 	<div class="form-group row" id="email_form_group">
 		<label for="email" class="col-sm-2 control-label"><?=$this->t('E-mail') ?>:</label>
 		<div class="col-sm-4">
-			<input type="text" id="email" name="email" class="form-control" value="<?=$this->xssafe(z::get('email')) ?>" required />
+			<input type="text" id="email" name="email" class="form-control" value="<?=$email ?>" required />
 		</div>
 		<div class="form-validation" id="email_validation_email"><?=$this->t('E-mail address is not in correct form! Please enter valid e-mail address.') ?></div>
 		<div class="form-validation" id="email_validation_exists"><?=$this->t('This email is already used!') ?></div>
@@ -27,7 +27,7 @@
 	<div class="form-group row">
 		<label for="phone" class="col-sm-2 control-label"><?=$this->t('Phone') ?>:</label>
 		<div class="col-sm-4">
-			<input type="text" id="phone" name="phone" class="form-control" value="<?=$this->xssafe(z::get('phone')) ?>" />
+			<input type="text" id="phone" name="phone" class="form-control" value="<?=$phone ?>" />
 		</div>
 	</div>
 
