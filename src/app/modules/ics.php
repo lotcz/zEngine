@@ -56,7 +56,7 @@ class IcsModule extends zModule {
 		$lines = [
 			'BEGIN:VCALENDAR',
 			'VERSION:2.0',
-			'PRODID:-//Example//My PHP Calendar//EN',
+			'PRODID:-//Karel Zavadil//zEngine//CS',
 			'CALSCALE:GREGORIAN',
 			'METHOD:PUBLISH',
 			'X-WR-CALNAME:' . $this->icsEscape($calendarName),
