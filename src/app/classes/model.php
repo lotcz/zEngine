@@ -300,6 +300,22 @@ class zModel {
 	}
 
 	/**
+	 * Filter elements matching the filter.
+	 * @return [zModel]
+	 */
+	static function filter($arr, $field, $value): array {
+		$result = [];
+		if (!empty($arr)) {
+			foreach ($arr as $model) {
+				if ($model->val($field) == $value) {
+					$result[] = $model;
+				}
+			}
+		}
+		return $result;
+	}
+
+	/**
 	* Find an element matching the filter.
 	* @return zModel
 	*/

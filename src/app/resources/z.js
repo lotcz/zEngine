@@ -63,6 +63,11 @@ const z = {
 		}
 	},
 
+	toggleClass : function(idOrObject, cls, has) {
+		if (has) this.addClass(idOrObject, cls)
+		else this.removeClass(idOrObject, cls);
+	},
+
 	show : function(idOrObject) {
 		const el = this.getElement(idOrObject);
 		if (el) {
@@ -83,6 +88,11 @@ const z = {
 			}
 			el.style.display = 'none';
 		}
+	},
+
+	toggleVisibility : function(idOrObject, visible) {
+		if (visible) this.show(idOrObject)
+		else this.hide(idOrObject);
 	},
 
 	val : function(idOrObject) {
