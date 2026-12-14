@@ -10,7 +10,7 @@ require_once __DIR__ . '/app/classes/module.php';
 #[\AllowDynamicProperties]
 class zEngine {
 
-	public $version = 27.8;
+	public $version = 27.9;
 
 	public $app_dir = '';
 

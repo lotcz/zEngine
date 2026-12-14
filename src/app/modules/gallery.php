@@ -58,12 +58,12 @@ class galleryModule extends zModule {
 		$image->delete();
 	}
 
-	function deleteImage(int $image_id = null) {
+	function deleteImage(int $image_id) {
 		$image = new ImageModel($this->z->db, $image_id);
 		$this->deleteImageInternal($image);
 	}
 
-	function deleteGallery(int $gallery_id = null) {
+	function deleteGallery(int $gallery_id) {
 		$images = $this->loadGalleryImages($gallery_id);
 		foreach ($images as $image) {
 			$this->deleteImageInternal($image);

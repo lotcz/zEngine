@@ -176,13 +176,13 @@ class i18nModule extends zModule {
 		return $t;
 	}
 
-	public function formatMoney($price) {
+	public function formatMoney(float|int $price) {
 		return $this->selected_currency->format(
 			number_format(
 				$price,
-				$this->selected_currency->ival('currency_decimals'),
-				$this->selected_language->val('language_decimal_separator'),
-				$this->selected_language->val('language_thousands_separator')
+				(int)$this->selected_currency->ival('currency_decimals'),
+				(string)$this->selected_language->val('language_decimal_separator'),
+				(string)$this->selected_language->val('language_thousands_separator')
 			)
 		);
 	}
