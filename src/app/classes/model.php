@@ -22,7 +22,7 @@ class zModel {
 	public $is_loaded = false;
 	public $data = [];
 
-	function __construct(dbModule $db = null, int $id = null) {
+	function __construct(?dbModule $db = null, ?int $id = null) {
 		$this->db = $db;
 		$class_name = get_called_class();
 		if (!(isset(zModel::$table_names[$class_name])) && isset($this->table_name)) {
@@ -251,7 +251,7 @@ class zModel {
 		}
 	}
 
-	public function delete(int $id = null) {
+	public function delete(?int $id = null) {
 		$class_name = get_called_class();
 		if (!isset($id)) {
 			$id = $this->ival($class_name::getIdName());

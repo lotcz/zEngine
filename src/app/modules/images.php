@@ -234,8 +234,8 @@ class imagesModule extends zModule {
 			}
 			$image_save_func($tmp, "$resized_path");
 
-			imagedestroy($img);
-			imagedestroy($tmp);
+			//imagedestroy($img);
+			//imagedestroy($tmp);
 
 
 		}

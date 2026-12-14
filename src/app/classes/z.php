@@ -31,16 +31,22 @@ class z {
 	* @return int
 	*/
 	static function parseInt($val) {
-		if (!isset($val)) return null;
-		return intval($val);
+		if (isset($val) && z::strlen(z::trim($val)) > 0) {
+			return intval($val);
+		} else {
+			return null;
+		}
 	}
 
 	/**
-	* If value can be interpreted as floating point decimal number, then return it. Return null otherwise.
-	*/
+	 * If value can be interpreted as floating point decimal number, then return it. Return null otherwise.
+	 */
 	static function parseFloat($val) {
-		if (!isset($val)) return null;
-		return floatval($val);
+		if (isset($val) && z::strlen(z::trim($val)) > 0) {
+			return floatval($val);
+		} else {
+			return null;
+		}
 	}
 
 	static function parseDatetime(?string $timeStr): ?DateTime {
