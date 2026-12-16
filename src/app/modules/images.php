@@ -135,6 +135,13 @@ class imagesModule extends zModule {
 				return null;
 			}
 
+			if ($img === false || $img === null) {
+				$message = sprintf('Unknown error when resizing %s to format %s', $original_path, $format);
+				$this->z->errorlog->write($message);
+				$this->z->messages->error($message);
+				return null;
+			}
+
 			$width = z::parseInt($info[0]);
 			$height = z::parseInt($info[1]);
 
