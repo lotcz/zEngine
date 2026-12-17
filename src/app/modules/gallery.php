@@ -19,6 +19,21 @@ class galleryModule extends zModule {
 		$this->z->core->includeCSS('resources/gallery/gallery.css', 'head');
 	}
 
+	function loadGalleries() {
+		return GalleryModel::select(
+			$this->z->db,
+			'gallery',
+			null,
+			'gallery_id desc'
+		);
+	}
+
+	function loadGallery(int $gallery_id) {
+		$gallery = new GalleryModel($this->z->db);
+		$gallery->loadById($gallery_id);
+		return $gallery->is_loaded ? $gallery : null;
+	}
+
 	function createGallery(string $name = '') {
 		$gallery = new GalleryModel($this->z->db);
 		$gallery->set('gallery_name', $name);
@@ -30,6 +45,10 @@ class galleryModule extends zModule {
 		$image = new ImageModel($this->z->db);
 		$image->set('image_gallery_id', $gallery_id);
 		$image->set('image_path', $image_path);
+		$photoTaken = $this->z->images->getExifPhotoTaken($image_path);
+		if (!empty($photoTaken)) {
+			$image->set('image_photo_taken', z::mysqlTimestamp($photoTaken));
+		}
 		$image->save();
 		return $image;
 	}
@@ -75,12 +94,31 @@ class galleryModule extends zModule {
 		return ImageModel::select($this->z->db, 'image', 'image_gallery_id = ?', 'image_id', null, [$gallery_id], [PDO::PARAM_INT]);
 	}
 
+	function loadRandomImages(int $count = 1, ?int $gallery_id = null) {
+		$where = null;
+		$bindings = [];
+		$types = [];
+		if ($gallery_id !== null) {
+			$where = 'image_gallery_id = ?';
+			$bindings[] = $gallery_id;
+			$types[] = PDO::PARAM_INT;
+		}
+		return ImageModel::select(
+			$this->z->db,
+			'view_images',
+			$where,
+			'RAND()',
+			$count,
+			$bindings,
+			$types
+		);
+	}
+
 	function renderGalleryForm(int $gallery_id) {
 		$this->z->core->renderPartialView('gallery-form', ['gallery_id' => $gallery_id]);
 	}
 
-	function renderGallery(int $gallery_id, string $thumbnail_format = 'thumb', string $full_format = 'view') {
-		$images = $this->loadGalleryImages($gallery_id);
+	function renderImages(array $images, string $thumbnail_format = 'thumb', string $full_format = 'view') {
 		$this->z->core->renderPartialView(
 			'gallery-thumbnails',
 			[
@@ -89,6 +127,16 @@ class galleryModule extends zModule {
 				'full_format' => $full_format
 			]
 		);
+	}
+
+	function renderGallery(int $gallery_id, string $thumbnail_format = 'thumb', string $full_format = 'view') {
+		$images = $this->loadGalleryImages($gallery_id);
+		$this->renderImages($images, $thumbnail_format, $full_format);
+	}
+
+	function renderRandomImages(int $count = 1, string $thumbnail_format = 'thumb', string $full_format = 'view', ?int $gallery_id = null) {
+		$images = $this->loadRandomImages($count, $gallery_id);
+		$this->renderImages($images, $thumbnail_format, $full_format);
 	}
 
 }

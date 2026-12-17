@@ -4,13 +4,15 @@
 	flex-wrap: wrap;
 	justify-content: center;
 	align-items: center;
+	gap: 10px;
 }
 
 .gallery-thumbnails .gallery-thumbnail {
-	margin: 5px;
+
 }
 
 .gallery-thumbnails .gallery-thumbnail img {
+	display: block;
 	cursor: pointer;
 }
 

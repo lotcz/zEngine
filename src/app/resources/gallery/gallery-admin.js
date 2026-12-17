@@ -1,54 +1,87 @@
-function preventDefaults(e) {
-	e.preventDefault();
-	e.stopPropagation();
-}
+class GalleryAdmin {
 
-function galleryHandleDrop(e) {
-	preventDefaults(e);
-	const dt = e.dataTransfer;
-	const files = dt.files;
+	preventDefaults(e) {
+		e.preventDefault();
+		e.stopPropagation();
+		return false;
+	}
 
-	[...files].forEach(galleryUploadFile);
-}
-
-function galleryUploadFile(file) {
-	const url = document.location;
-	const formData = new FormData();
-
-	formData.append('image_file', file);
-
-	fetch(
-		url,
-		{
-			method: 'POST',
-			body: formData
+	init() {
+		const fileInput = document.getElementById('gallery_image_file');
+		if (fileInput) {
+			fileInput.addEventListener(
+				'change',
+				(e) => {
+					document.forms[0].submit();
+					return this.preventDefaults(e);
+				}
+			);
 		}
-	)
-	.then(() => {
-		document.location = document.location;
-	})
-	.catch((e) => {
-		console.error("Image upload failed.", e);
-	});
-}
 
-function galleryInitAdmin() {
-	const fileInput = document.getElementById('gallery_image_file');
-	if (fileInput) {
-		fileInput.addEventListener(
-			'change',
-			function (evnt) {
-				document.forms[0].submit();
+		const dropArea = document.querySelector('.gallery-admin-wrapper');
+		if (dropArea) {
+			const events = ['dragenter', 'dragover', 'dragleave'];
+			events.forEach(eventName => dropArea.addEventListener(eventName, (e) => this.preventDefaults(e), false));
+			dropArea.addEventListener('drop', (e) => this.handleDrop(e), false);
+		}
+	}
+
+	handleFileUpload(file) {
+		const url = document.location;
+		const formData = new FormData();
+
+		formData.append('image_file', file);
+
+		return fetch(
+			url,
+			{
+				method: 'POST',
+				body: formData
+			}
+		).catch(
+			(e) => {
+				console.error("Image upload failed.", e);
 			}
 		);
 	}
 
-	const dropArea = document.querySelector('.gallery-admin-wrapper');
-	if (dropArea) {
-		const events = ['dragenter', 'dragover', 'dragleave'];
-		events.forEach(eventName => dropArea.addEventListener(eventName, preventDefaults, false));
-		dropArea.addEventListener('drop', galleryHandleDrop, false);
+	uploadSingleFile(file) {
+		this.handleFileUpload(file)
+		.then(
+			() => {
+				document.location = document.location;
+			}
+		);
+	}
+
+	uploadMultipleFiles(files) {
+		Promise.all(
+			files.map(async (file) => this.handleFileUpload(file))
+		)
+		.then(
+			() => {
+				document.location = document.location;
+			}
+		)
+		.catch(
+			(e) => {
+				console.error("Image upload failed.", e);
+			}
+		);
+	}
+
+	handleDrop(e) {
+		const dt = e.dataTransfer;
+		const files = dt.files;
+		this.uploadMultipleFiles([...files]);
+		return this.preventDefaults(e);
 	}
 }
 
-window.addEventListener('load', galleryInitAdmin);
+window.addEventListener(
+	'DOMContentLoaded',
+	() => {
+		const galleryAdmin = new GalleryAdmin();
+		galleryAdmin.init();
+	}
+);

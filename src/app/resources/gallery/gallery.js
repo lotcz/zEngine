@@ -5,9 +5,7 @@
 		<div class="gallery-thumbnail" data-gallery-image-url="view/20200320-103345.jpg">
 			<img src="thumb/20200320-103345.jpg">
 		</div>
-		<div class="gallery-thumbnail" data-gallery-image-url="view/20200427-185906.jpg">
-			<img src="thumb/20200427-185906.jpg">
-		</div>
+		...
 	</div>
 */
 
@@ -32,6 +30,7 @@ const gallery = {
 			(thumb) => {
 				this.images.push(thumb);
 				thumb.addEventListener('click', () => this.showImage(thumb));
+				thumb.addEventListener('dragstart', (e) => this.emptyEvnt(e));
 			}
 		);
 	},
@@ -39,6 +38,7 @@ const gallery = {
 	emptyEvnt: function(e) {
 		e.stopPropagation();
 		e.preventDefault();
+		return false;
 	},
 
 	prevEvnt: function(e) {

@@ -190,7 +190,10 @@ class imagesModule extends zModule {
 					break;
 			}
 
-			$tmp = imagecreatetruecolor(round($newWidth), round($newHeight));
+			$newHeight = intval(round($newHeight));
+			$newWidth = intval(round($newWidth));
+
+			$tmp = imagecreatetruecolor($newWidth, $newHeight);
 
 			switch ($new_image_ext) {
 				case "png":
@@ -230,8 +233,8 @@ class imagesModule extends zModule {
 				0,
 				intval($src_x),
 				intval($src_y),
-				intval(round($newWidth)),
-				intval(round($newHeight)),
+				$newWidth,
+				$newHeight,
 				intval($src_width),
 				intval($src_height)
 			);
@@ -239,12 +242,8 @@ class imagesModule extends zModule {
 			if (file_exists($resized_path)) {
 				unlink($resized_path);
 			}
+
 			$image_save_func($tmp, "$resized_path");
-
-			//imagedestroy($img);
-			//imagedestroy($tmp);
-
-
 		}
 
 		return $this->getImageURL($image, $format);
@@ -314,6 +313,31 @@ class imagesModule extends zModule {
 	public function getImgSizeAttr($image, $format = null) {
 		$size = $this->getImgSize($image, $format);
 		return empty($size) ? null : $size[3];
+	}
+
+	public function getExifPhotoTaken($image): ?DateTime {
+		if (!function_exists("exif_read_data")) return null;
+
+		$path = $this->getImagePath($image);
+		$exif = @exif_read_data($path, 'EXIF', true);
+
+		$dateTaken = $exif['EXIF']['DateTimeOriginal'] ??
+			$exif['EXIF']['DateTimeDigitized'] ??
+			$exif['IFD0']['DateTime'] ??
+			null;
+
+		if (empty($dateTaken)) return null;
+
+		try {
+			$offset = $exif['EXIF']['OffsetTimeOriginal'] ?? null;
+			$tz = $offset ? new DateTimeZone($offset) : null;
+			$dt = DateTime::createFromFormat('Y:m:d H:i:s', $dateTaken, $tz);
+			return $dt;
+		} catch (Exception $e) {
+			$this->z->errorlog->write(sprintf("Error when reading image EXIF of '%s': %s", $path, $e->getMessage()));
+		}
+
+		return null;
 	}
 
 	public function renderImage($image, $format = 'thumb', $alt = '', $css = '') {

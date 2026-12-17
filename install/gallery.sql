@@ -11,6 +11,8 @@ DROP TABLE IF EXISTS `image`;
 CREATE TABLE IF NOT EXISTS `image` (
 	`image_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
 	`image_gallery_id` INT UNSIGNED NOT NULL,
+	`image_created`		TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	`image_photo_taken`	TIMESTAMP NULL,
 	`image_path` NVARCHAR(255) NOT NULL,
 	`image_title` NVARCHAR(255) NULL,
 	`image_description` TEXT NULL,

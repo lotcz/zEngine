@@ -5,12 +5,10 @@
 				<div
 					class="gallery-thumbnail"
 					data-gallery-image-url="<?=$this->z->images->getImageUrl($image->val('image_path'), $full_format) ?>"
-				>
-					<?php
-						$this->z->images->renderImage($image->val('image_path'), $thumbnail_format);
-						$this->z->images->prepareImage($image->val('image_path'), $full_format);
-					?>
-				</div>
+				><?php
+					$this->z->images->renderImage($image->val('image_path'), $thumbnail_format);
+					$this->z->images->prepareImage($image->val('image_path'), $full_format);
+				?></div>
 			<?php
 		}
 	?>
