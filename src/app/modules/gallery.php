@@ -15,7 +15,7 @@ class galleryModule extends zModule {
 
 		$this->z->core->includeJS('resources/gallery/gallery-admin.js', 'admin.bottom');
 		$this->z->core->includeCSS('resources/gallery/gallery-admin.css', 'admin.head');
-		$this->z->core->includeJS('resources/gallery/gallery.js', 'bottom');
+		$this->z->core->includeJS('resources/gallery/gallery-viewer.js', 'bottom');
 		$this->z->core->includeCSS('resources/gallery/gallery.css', 'head');
 	}
 
@@ -93,7 +93,7 @@ class galleryModule extends zModule {
 	function loadGalleryImages(int $gallery_id) {
 		return ImageModel::select(
 			$this->z->db,
-			'image',
+			'view_images',
 			'image_gallery_id = ?',
 			'image_photo_taken, image_created',
 			null,
@@ -139,25 +139,46 @@ class galleryModule extends zModule {
 		$this->z->core->renderPartialView('gallery-form', ['gallery_id' => $gallery_id]);
 	}
 
-	function renderImages(array $images, string $thumbnail_format = 'thumb', string $full_format = 'view') {
+	function renderImages(
+		array $images,
+		string $thumbnail_format = 'thumb',
+		string $full_format = 'view',
+		bool $show_detail_info = false,
+		bool $show_preview_info = false
+	) {
 		$this->z->core->renderPartialView(
 			'gallery-thumbnails',
 			[
 				'images' => $images,
 				'thumbnail_format' => $thumbnail_format,
-				'full_format' => $full_format
+				'full_format' => $full_format,
+				'show_detail_info' => $show_detail_info,
+				'show_preview_info' => $show_preview_info
 			]
 		);
 	}
 
-	function renderGallery(int $gallery_id, string $thumbnail_format = 'thumb', string $full_format = 'view') {
+	function renderGallery(
+		int $gallery_id,
+		string $thumbnail_format = 'thumb',
+		string $full_format = 'view',
+		bool $show_detail_info = false,
+		bool $show_preview_info = false
+	) {
 		$images = $this->loadGalleryImages($gallery_id);
-		$this->renderImages($images, $thumbnail_format, $full_format);
+		$this->renderImages($images, $thumbnail_format, $full_format, $show_detail_info, $show_preview_info);
 	}
 
-	function renderRandomImages(int $count = 1, string $thumbnail_format = 'thumb', string $full_format = 'view', ?int $gallery_id = null) {
+	function renderRandomImages(
+		int $count = 1,
+		string $thumbnail_format = 'thumb',
+		string $full_format = 'view',
+		bool $show_detail_info = false,
+		bool $show_preview_info = false,
+		?int $gallery_id = null
+	) {
 		$images = $this->loadRandomImages($count, $gallery_id);
-		$this->renderImages($images, $thumbnail_format, $full_format);
+		$this->renderImages($images, $thumbnail_format, $full_format, $show_detail_info, $show_preview_info);
 	}
 
 }

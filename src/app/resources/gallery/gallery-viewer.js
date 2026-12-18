@@ -9,81 +9,127 @@
 	</div>
 */
 
-window.addEventListener('load', () => gallery.init());
+class ViewerElement {
 
-const gallery = {
-	viewer: null,
-	img: null,
-	zoomAmountBox: null,
-	images: [],
-	current_image: null,
-	scale: 1,
-	offset_x: 0,
-	offset_y: 0,
-	drag_active: false,
-	drag_start_x: 0,
-	drag_start_y: 0,
+	container = null;
 
-	init: function() {
+	img = null;
+
+	detailInfoBox = null;
+
+	zoomAmountBox = null;
+
+}
+
+class GalleryViewer {
+
+	viewer = null;
+
+	images = [];
+	
+	current_image = null;
+	
+	scale = 1;
+	
+	offset_x = 0;
+	
+	offset_y = 0;
+	
+	drag_active = false;
+	
+	drag_start_x = 0;
+	
+	drag_start_y = 0;
+
+	init() {
 		const images = document.querySelectorAll('.gallery-thumbnail');
 		images.forEach(
 			(thumb) => {
 				this.images.push(thumb);
 				thumb.addEventListener('click', () => this.showImage(thumb));
+				thumb.addEventListener('mouseover', () => this.previewMouseOverEvnt(thumb));
+				thumb.addEventListener('mouseout', () => this.previewMouseOutEvnt(thumb));
 				thumb.addEventListener('dragstart', (e) => this.emptyEvnt(e));
 			}
 		);
-	},
+	}
 
-	emptyEvnt: function(e) {
+	emptyEvnt(e) {
 		e.stopPropagation();
 		e.preventDefault();
 		return false;
-	},
+	}
 
-	prevEvnt: function(e) {
+	buildImageInfoElement(thumb, parent) {
+		const galleryName = thumb.dataset.galleryDetailName;
+		const photoTaken = thumb.dataset.galleryDetailPhotoTaken;
+		const info = z.createElement(parent,'div', 'image-info');
+		if (galleryName) z.createElement(info,'div', 'info strong', galleryName);
+		if (photoTaken) z.createElement(info,'div', 'info', photoTaken);
+		return info;
+	}
+
+	obtainPreviewImageInfoElement(thumb, parent) {
+		const el = parent.querySelector('.image-info');
+		if (el) return el;
+		return this.buildImageInfoElement(thumb, parent);
+	}
+
+	previewMouseOverEvnt(thumb) {
+		const show_preview_info = thumb.dataset.galleryShowPreviewInfo === 'true';
+		if (!show_preview_info) return;
+		const el = this.obtainPreviewImageInfoElement(thumb, thumb);
+		z.show(el);
+	}
+
+	previewMouseOutEvnt(thumb) {
+		const el = thumb.querySelector('.image-info');
+		z.hide(el);
+	}
+
+	prevEvnt(e) {
 		this.prevImage();
 		this.emptyEvnt(e);
-	},
+	}
 
-	nextEvnt: function(e) {
+	nextEvnt(e) {
 		this.nextImage();
 		this.emptyEvnt(e);
-	},
+	}
 
-	closeEvnt: function(e) {
+	closeEvnt(e) {
 		this.hideViewer();
 		this.emptyEvnt(e);
-	},
+	}
 
-	zoomInEvnt: function(e) {
+	zoomInEvnt(e) {
 		this.zoom(0.2);
 		this.emptyEvnt(e);
-	},
+	}
 
-	zoomOutEvnt: function(e) {
+	zoomOutEvnt(e) {
 		this.zoom(-0.2);
 		this.emptyEvnt(e);
-	},
+	}
 
-	zoomResetEvnt: function(e) {
+	zoomResetEvnt(e) {
 		this.resetZoom();
 		this.emptyEvnt(e);
-	},
+	}
 
-	zoomEvnt: function(e) {
+	zoomEvnt(e) {
 		this.zoom(e.deltaY > 0 ? -0.2 : 0.2);
 		this.emptyEvnt(e);
-	},
+	}
 
-	mouseDownEvnt: function(e) {
+	mouseDownEvnt(e) {
 		this.drag_active = true;
 		this.drag_start_x = e.pageX;
 		this.drag_start_y = e.pageY;
 		this.emptyEvnt(e);
-	},
+	}
 
-	touchDownEvnt: function(e) {
+	touchDownEvnt(e) {
 		if (this.scale == 1) {
 			this.nextEvnt(e);
 		} else {
@@ -95,14 +141,14 @@ const gallery = {
 			}
 			this.emptyEvnt(e);
 		}
-	},
+	}
 
-	mouseUpEvnt: function(e) {
+	mouseUpEvnt(e) {
 		this.drag_active = false;
 		this.emptyEvnt(e);
-	},
+	}
 
-	mouseMoveEvnt: function(e) {
+	mouseMoveEvnt(e) {
 		if (this.drag_active) {
 			this.zoom(
 				0,
@@ -113,9 +159,9 @@ const gallery = {
 			this.drag_start_y = e.pageY;
 		}
 		this.emptyEvnt(e);
-	},
+	}
 
-	touchMoveEvnt: function(e) {
+	touchMoveEvnt(e) {
 		if (this.drag_active) {
 			const touchobj = e.changedTouches[0];
 			this.zoom(
@@ -127,17 +173,17 @@ const gallery = {
 			this.drag_start_y = touchobj.pageY;
 		}
 		this.emptyEvnt(e);
-	},
+	}
 
-	mouseOutEvnt: function(e) {
+	mouseOutEvnt(e) {
 		this.drag_active = false;
-	},
+	}
 
-	imageLoadedEvnt: function() {
+	imageLoadedEvnt() {
 		this.imageLoaded();
-	},
+	}
 
-	createViewer: function() {
+	buildViewer() {
 		const viewer = z.createElement(document.body, 'div');
 		viewer.setAttribute('z-original-display', 'flex');
 		viewer.style.display = 'flex';
@@ -146,7 +192,7 @@ const gallery = {
 		viewer.addEventListener('wheel', (e) => this.zoomEvnt(e));
 		viewer.addEventListener('mouseout', (e) => this.mouseOutEvnt(e));
 
-		const zoomInfo = z.createElement(viewer, 'div', 'zoom-info');
+		const zoomInfo = z.createElement(viewer, 'div', 'zoom-info controls');
 		const zoomOutBtn = z.createElement(zoomInfo, 'div', 'gallery-btn zoom-out-btn', null, (e) => this.zoomOutEvnt(e));
 		zoomOutBtn.addEventListener('touchstart', (e) => this.zoomOutEvnt(e));
 		const zoomAmount = z.createElement(zoomInfo, 'div', 'zoom-amount', '100%', (e) => this.zoomResetEvnt(e));
@@ -154,16 +200,18 @@ const gallery = {
 		const zoomInBtn = z.createElement(zoomInfo, 'div', 'gallery-btn zoom-in-btn', null, (e) => this.zoomInEvnt(e));
 		zoomInBtn.addEventListener('touchstart', (e) => this.zoomInEvnt(e));
 
-		const closeBtn = z.createElement(viewer, 'div', 'gallery-btn close-btn', null, (e) => this.closeEvnt(e));
+		const closeBtn = z.createElement(viewer, 'div', 'gallery-btn close-btn controls', null, (e) => this.closeEvnt(e));
 		closeBtn.addEventListener('touchstart', (e) => this.closeEvnt(e));
 
-		const arrows = z.createElement(viewer, 'div', 'arrows');
+		const arrows = z.createElement(viewer, 'div', 'arrows controls');
 		const prevBtn = z.createElement(arrows, 'div', 'gallery-btn prev-btn', null, (e) => this.prevEvnt(e));
 		prevBtn.addEventListener('touchstart', (e) => this.prevEvnt(e));
 		const nextBtn = z.createElement(arrows, 'div', 'gallery-btn next-btn', null, (e) => this.nextEvnt(e));
 		nextBtn.addEventListener('touchstart', (e) => this.nextEvnt(e));
 
-		const loading = z.createElement(viewer, 'div', 'loading', 'Loading...');
+		const info = z.createElement(viewer, 'div', 'info-box');
+
+		z.createElement(viewer, 'div', 'loading', 'Loading...');
 
 		const img = z.createElement(viewer, 'img');
 		img.addEventListener('click', (e) => {
@@ -181,81 +229,84 @@ const gallery = {
 		img.addEventListener('mousemove', (e) => this.mouseMoveEvnt(e));
 		img.addEventListener('touchmove', (e) => this.touchMoveEvnt(e));
 
-		return viewer;
-	},
+		const element = new ViewerElement();
+		element.container = viewer;
+		element.img = img;
+		element.detailInfoBox = info;
+		element.zoomAmountBox = zoomAmount;
 
-	getViewer: function() {
+		return element;
+	}
+
+	obtainViewer() {
 		if (!this.viewer) {
-			this.viewer = this.createViewer();
+			this.viewer = this.buildViewer();
 		}
 		return this.viewer;
-	},
+	}
 
-	getImage: function() {
-		if (!this.img) {
-			this.img = this.getViewer().querySelector('img');
-		}
-		return this.img;
-	},
+	startLoading() {
+		z.addClass(this.obtainViewer().container, 'is-loading');
+	}
 
-	getZoomAmountBox: function() {
-		if (!this.zoomAmountBox) {
-			this.zoomAmountBox = this.getViewer().querySelector('.zoom-amount');
-		}
-		return this.zoomAmountBox;
-	},
+	imageLoaded() {
+		z.removeClass(this.obtainViewer().container, 'is-loading');
+	}
 
-	startLoading: function() {
-		z.addClass(this.getViewer(), 'is-loading');
-	},
-
-	imageLoaded: function() {
-		z.removeClass(this.getViewer(), 'is-loading');
-	},
-
-	hideViewer: function() {
-		const viewer = this.getViewer();
-		z.hide(viewer);
+	hideViewer() {
+		const viewer = this.obtainViewer();
+		z.hide(viewer.container);
 		z.enableScroll();
 		window.removeEventListener('keydown', this.onKey);
-	},
+	}
 
-	showViewer: function() {
-		const viewer = this.getViewer();
-		z.show(viewer);
+	showViewer() {
+		const viewer = this.obtainViewer();
+		z.show(viewer.container);
 		z.disableScroll();
 		window.addEventListener('keydown', this.onKey);
-	},
+		return viewer;
+	}
 
-	showImage: function(thumb) {
-		this.showViewer();
+	showImage(thumb) {
+		const viewer = this.showViewer();
 		this.resetZoom();
 		if (this.current_image === thumb || !thumb) return;
 		this.current_image = thumb;
 		const url = thumb.dataset.galleryImageUrl;
-		const img = this.getImage();
 		this.startLoading();
-		img.setAttribute('src', url);
-	},
+		viewer.img.setAttribute('src', url);
 
-	nextImage: function() {
+		const showInfo = thumb.dataset.galleryShowDetailInfo === 'true';
+		if (showInfo) {
+			viewer.detailInfoBox.innerHTML = '';
+			this.buildImageInfoElement(thumb, viewer.detailInfoBox);
+			z.show(viewer.detailInfoBox);
+		} else {
+			z.hide(viewer.detailInfoBox);
+		}
+
+	}
+
+	nextImage() {
 		let i = this.images.indexOf(this.current_image);
 		if (i >= (this.images.length - 1)) i = -1;
 		this.showImage(this.images[i + 1]);
-	},
+	}
 
-	prevImage: function() {
+	prevImage() {
 		let i = this.images.indexOf(this.current_image);
 		if (i <= 0) i = this.images.length;
 		this.showImage(this.images[i - 1]);
-	},
+	}
 
-	zoom: function(scale = 0, x = 0, y = 0) {
-		const img = this.getImage();
+	zoom(scale = 0, x = 0, y = 0) {
+		const viewer = this.obtainViewer();
+		const img = viewer.img;
 		const old = this.scale;
 		const change = this.scale * scale;
 		this.scale += change;
-		this.scale = Math.max(1, Math.min(10, this.scale));
+		this.scale = Math.max(0.5, Math.min(10, this.scale));
 		this.offset_x += x;
 		this.offset_y += y;
 		// diminish offset while zooming out
@@ -270,10 +321,10 @@ const gallery = {
 			this.offset_y = 0;
 		}
 		img.style.transform = `translate(${this.offset_x}px, ${this.offset_y}px) scale(${this.scale})`;
-		this.getZoomAmountBox().innerText = `${Math.round(this.scale * 100)}%`;
-	},
+		viewer.zoomAmountBox.innerText = `${Math.round(this.scale * 100)}%`;
+	}
 
-	resetZoom: function() {
+	resetZoom() {
 		this.scale = 1;
 		this.offset_x = 0;
 		this.offset_y = 0;
@@ -281,9 +332,9 @@ const gallery = {
 		this.drag_start_x = 0;
 		this.drag_start_y = 0;
 		this.zoom();
-	},
+	}
 
-	onKey: function(e) {
+	onKey(e) {
 		//console.log(e.keyCode);
 
 		switch (e.keyCode) {
@@ -300,3 +351,11 @@ const gallery = {
 	}
 
 }
+
+window.addEventListener(
+	'DOMContentLoaded', 
+	() => {
+		const gallery = new GalleryViewer();
+		gallery.init();
+	}
+);
