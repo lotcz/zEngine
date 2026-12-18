@@ -102,6 +102,19 @@ class galleryModule extends zModule {
 		);
 	}
 
+	function updateGalleryTotalImages(int $gallery_id) {
+		$gallery = $this->loadGallery($gallery_id);
+		if (empty($gallery)) return;
+		$count = $this->z->db->getRecordCount(
+			'image',
+			'image_gallery_id = ?',
+			[$gallery_id],
+			[PDO::PARAM_INT]
+		);
+		$gallery->set('gallery_total_images', $count);
+		$gallery->save();
+	}
+
 	function loadRandomImages(int $count = 1, ?int $gallery_id = null) {
 		$where = null;
 		$bindings = [];

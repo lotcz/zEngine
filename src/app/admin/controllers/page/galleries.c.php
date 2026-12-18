@@ -13,6 +13,10 @@
 			[
 				'name' => 'gallery_name',
 				'label' => 'Name'
+			],
+			[
+				'name' => 'gallery_total_images',
+				'label' => 'Images'
 			]
 		],
 		null,
