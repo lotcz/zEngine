@@ -91,7 +91,15 @@ class galleryModule extends zModule {
 	}
 
 	function loadGalleryImages(int $gallery_id) {
-		return ImageModel::select($this->z->db, 'image', 'image_gallery_id = ?', 'image_id', null, [$gallery_id], [PDO::PARAM_INT]);
+		return ImageModel::select(
+			$this->z->db,
+			'image',
+			'image_gallery_id = ?',
+			'image_photo_taken, image_created',
+			null,
+			[$gallery_id],
+			[PDO::PARAM_INT]
+		);
 	}
 
 	function loadRandomImages(int $count = 1, ?int $gallery_id = null) {
