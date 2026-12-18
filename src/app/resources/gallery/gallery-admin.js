@@ -1,5 +1,17 @@
 class GalleryAdmin {
 
+	uploadForm;
+
+	uploadInput;
+
+	uploadLabel;
+
+	originalUploadLabelText;
+
+	uploadsQueued = [];
+
+	failedUploads = 0;
+
 	preventDefaults(e) {
 		e.preventDefault();
 		e.stopPropagation();
@@ -7,16 +19,33 @@ class GalleryAdmin {
 	}
 
 	init() {
-		const fileInput = document.getElementById('gallery_image_file');
-		if (fileInput) {
-			fileInput.addEventListener(
-				'change',
-				(e) => {
-					document.forms[0].submit();
-					return this.preventDefaults(e);
-				}
-			);
+		this.uploadForm = document.getElementById("image_form");
+		if (this.uploadForm === null) {
+			console.warn("Gallery admin not initialized: could not find image_form");
+			return;
 		}
+
+		this.uploadLabel = this.uploadForm.querySelector("label[for='gallery_image_file']");
+		if (this.uploadLabel === null) {
+			console.warn("Gallery admin not initialized: could not find label for gallery_image_file");
+			return;
+		}
+
+		this.originalUploadLabelText = this.uploadLabel.innerText;
+
+		this.uploadInput = document.getElementById("gallery_image_file");
+		if (this.uploadInput === null) {
+			console.warn("Gallery admin not initialized: could not find file input");
+			return;
+		}
+
+		this.uploadInput.addEventListener(
+			'change',
+			(e) => {
+				this.uploadForm.submit();
+				return this.preventDefaults(e);
+			}
+		);
 
 		const dropArea = document.querySelector('.gallery-admin-wrapper');
 		if (dropArea) {
@@ -26,13 +55,35 @@ class GalleryAdmin {
 		}
 	}
 
-	handleFileUpload(file) {
+	updateUploadLabel() {
+		if (this.uploadsQueued.length === 0) {
+			this.uploadInput.removeAttribute('disabled');
+			this.uploadLabel.innerText = this.originalUploadLabelText;
+			return;
+		}
+		this.uploadInput.setAttribute('disabled', 'disabled');
+		this.uploadLabel.innerText = `Zbývá k nahrání: ${this.uploadsQueued.length}`;
+	}
+
+	processUploadQueue() {
+		this.updateUploadLabel();
+
+		if (this.uploadsQueued.length === 0) {
+			if (this.failedUploads > 0) {
+				console.error(`${this.failedUploads} image uploads failed`);
+				this.failedUploads = 0;
+			}
+			document.location = document.location;
+			return;
+		}
+
+		const file = this.uploadsQueued.shift();
 		const url = document.location;
 		const formData = new FormData();
 
 		formData.append('image_file', file);
 
-		return fetch(
+		fetch(
 			url,
 			{
 				method: 'POST',
@@ -40,34 +91,20 @@ class GalleryAdmin {
 			}
 		).catch(
 			(e) => {
-				console.error("Image upload failed.", e);
+				console.warn(`Image upload failed: ${file.name}`, e);
+				this.failedUploads++;
 			}
-		);
+		).finally(() => this.processUploadQueue());
 	}
 
 	uploadSingleFile(file) {
-		this.handleFileUpload(file)
-		.then(
-			() => {
-				document.location = document.location;
-			}
-		);
+		this.uploadsQueued.push(file);
+		this.processUploadQueue();
 	}
 
 	uploadMultipleFiles(files) {
-		Promise.all(
-			files.map(async (file) => this.handleFileUpload(file))
-		)
-		.then(
-			() => {
-				document.location = document.location;
-			}
-		)
-		.catch(
-			(e) => {
-				console.error("Image upload failed.", e);
-			}
-		);
+		this.uploadsQueued.push(...files);
+		this.processUploadQueue();
 	}
 
 	handleDrop(e) {

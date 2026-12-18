@@ -32,6 +32,11 @@
 	line-height: 40px;
 }
 
+.gallery-form input:disabled + label {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
 .gallery-images {
 	display: flex;
 	flex-direction: row;
